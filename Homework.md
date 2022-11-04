@@ -28,3 +28,31 @@
 
 # 3. Setup Lambda for stopping and starting EC2 instance (with Jenkins installed on).
 I basically followed this good tutorial in order to setup Lambda. https://www.youtube.com/watch?v=mpaGMrzLJsA
+
+# 4. Setup Terraform on local machine and configure it to deploy an EC2 instance on AWS.
+* Download the latest Terraform version from their website using `wget https://releases.hashicorp.com/terraform/1.3.4/terraform_1.3.4_linux_amd64.zip`
+* Extract it into `/usr/local/bin` directory `sudo unzip terraform_1.3.4_linux_amd64.zip -d /usr/local/bin`
+* Create a directory where you're gonna setup terraform config for AWS and move into that directory with ` mkdir aws_dir && cd aws_dir`
+* Create a Terraform file `sudo vim terraform_config.tf` and paste the following content within.
+```
+#Specify the access & secret keys and region
+provider "aws" {
+access_key = "Your-own-access-key"
+secret_key = "Your-own-secret-key"
+region = "eu-central-1"
+}
+#Specify details of the ec2 instance
+resource "aws_instance" "instance1" {
+ami = "ami-0dd9f0e7df0f0a138"
+instance_type = "t2.micro"
+tags = {
+Name = "Terraformtest"
+}
+}
+```
+* Create a Keypair on your IAM section within your AWS account and add it into Terraform config file. 
+* Start Terraform with `terraform init`
+* Test the terraform config file with a dry run using `terraform plan`
+* If the previous step is successful ,run `terraform apply` to create the EC2 instance.
+
+# 5. Setup Ansible which will create Jenkins instance on AWS
